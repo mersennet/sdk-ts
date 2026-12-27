@@ -128,6 +128,17 @@ function parseOrderBook(raw: unknown): OrderBook {
 const TIF_CODE: Record<'gtc' | 'ioc' | 'fok', number> = { gtc: 0, ioc: 1, fok: 2 };
 
 /**
+ * Gas limit for an order transaction. An order that crosses the book pays for
+ * every fill, so the limit leaves room for a match across many price levels
+ * (the node matches at most 32 fills per order). Only the gas actually used is
+ * charged; pass `gasLimit` to submitOrder to choose another value.
+ */
+export const ORDER_GAS_LIMIT = 750_000;
+
+/** Gas limit for a liquidation, which can close a position across many fills. */
+export const LIQUIDATE_GAS_LIMIT = 850_000;
+
+/**
  * Mersennet Orders API.
  *
  * Orders, cancels and collateral moves are signed transactions to the CLOB
@@ -179,7 +190,8 @@ export class MersennetOrders {
     price: string,
     size: string,
     tif: 'gtc' | 'ioc' | 'fok' = 'gtc',
-    signer?: TxSigner
+    signer?: TxSigner,
+    gasLimit?: number
   ): Promise<SubmitResult> {
     if (!signer) {
       throw new Error(
@@ -193,7 +205,7 @@ export class MersennetOrders {
       BigInt(size.startsWith('0x') ? size : BigInt(size).toString()),
       TIF_CODE[tif]
     );
-    return this.signAndSend(owner, data, 300_000, signer);
+    return this.signAndSend(owner, data, gasLimit ?? ORDER_GAS_LIMIT, signer);
   }
 
   /** Cancel an order by ID (signed; the chain enforces order ownership). */
@@ -392,8 +404,8 @@ export class MersennetOrders {
   }
 
   /** Liquidate `account` (anyone may call; the keeper earns half of the 1% fee into its collateral). */
-  async liquidate(keeper: string, account: string, signer: TxSigner): Promise<SubmitResult> {
-    return this.signAndSend(keeper, encodeLiquidate(account), 600_000, signer);
+  async liquidate(keeper: string, account: string, signer: TxSigner, gasLimit?: number): Promise<SubmitResult> {
+    return this.signAndSend(keeper, encodeLiquidate(account), gasLimit ?? LIQUIDATE_GAS_LIMIT, signer);
   }
 
   /**

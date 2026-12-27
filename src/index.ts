@@ -17,7 +17,7 @@
  */
 
 export { MersennetProvider, MersennetRpcError } from './provider';
-export { MersennetOrders } from './orders';
+export { MersennetOrders, ORDER_GAS_LIMIT, LIQUIDATE_GAS_LIMIT } from './orders';
 export type { Market, ClobProtocol, AgentsView, SubmitResult, TxRequest, TxSigner } from './orders';
 export { MersennetSubscription } from './subscription';
 export {
