@@ -12,7 +12,7 @@
 [Mersennet](https://mersennet.com), the private, verifiable network.
 
 - **JSON-RPC provider** — `eth_*` plus the `mersennet_*` shielded namespace
-- **MersennetOrders client** — place/cancel orders on the native on-chain order book
+- **MersennetOrders client**: place and cancel orders on the native on-chain order book (orders go out with a 750,000 gas limit so a match across many price levels completes; only the gas used is charged, and `submitOrder` takes an optional `gasLimit`)
 - **ShieldedClient** — viewing keys, owner-side note scanning, client-side
   balance/position reconstruction, in-browser Noir proving (pluggable backend)
 - **WebSocket subscriptions** — blocks, orders, fills
